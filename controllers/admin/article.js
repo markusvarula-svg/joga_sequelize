@@ -60,7 +60,22 @@ const updateArticle = async (req, res) => {
     }
 };
 
+const deleteArticle = async (req, res) => {
+    try {
+        const article = await models.Article.findByPk(req.params.id);
+        if (!article) {
+            return res.status(404).json({ message: 'Article not found' });
+        }
+
+        await models.Article.destroy({ where: { id: req.params.id } });
+        return res.status(200).json({ message: 'Article is deleted' });
+    } catch (error) {
+        return res.status(500).send(error.message);
+    }
+}
+
 module.exports = {
     createArticle,
-    updateArticle
+    updateArticle,
+    deleteArticle
 }
