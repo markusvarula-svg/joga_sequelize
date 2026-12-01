@@ -26,6 +26,41 @@ const createArticle = (req, res) => {
     })
 }
 
+const updateArticle = async (req, res) => {
+    const id = req.params.id;
+
+    try {
+        const article = await models.Article.findByPk(id);
+        if (!article) {
+            return res.status(404).json({ message: 'Article not found' });
+        }
+
+        if (req.method === 'GET') {
+            const authors = await models.Author.findAll();
+            return res.status(200).json({ article, authors });
+        }
+
+        if (req.method === 'POST') {
+            await models.Article.update(
+                {
+                    name: req.body.name,
+                    slug: req.body.slug,
+                    image: req.body.image,
+                    body: req.body.body,
+                    author_id: req.body.author_id,
+                },
+                { where: { id: id } }
+            );
+            return res.status(200).json({ message: 'Article is updated' });
+        }
+
+        return res.status(405).json({ message: 'Method not allowed' });
+    } catch (error) {
+        return res.status(500).send(error.message);
+    }
+};
+
 module.exports = {
-    createArticle
+    createArticle,
+    updateArticle
 }
